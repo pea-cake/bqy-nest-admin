@@ -57,11 +57,17 @@ export class TokenService {
     return jwtSign
   }
 
-  async generateAccessToken(uid: number, roles: string[] = []) {
+  async generateAccessToken(
+    uid: number,
+    roles: string[] = [],
+    extraPayload: Partial<Pick<IAuthUser, 'userType' | 'clientType'>> = {},
+  ) {
     const payload: IAuthUser = {
       uid,
       pv: 1,
       roles,
+      userType: 'admin',
+      ...extraPayload,
     }
 
     const jwtSign = await this.jwtService.signAsync(payload)

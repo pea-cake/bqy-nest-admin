@@ -50,8 +50,12 @@ export class RbacGuard implements CanActivate {
     if (!payloadPermission)
       return true
 
+    // 客户端用户不走后台 RBAC 权限模型
+    if (user.userType === 'app')
+      return true
+
     // 管理员放开所有权限
-    if (user.roles.includes(Roles.ADMIN))
+    if (user.roles?.includes(Roles.ADMIN))
       return true
 
     const allPermissions = await this.authService.getPermissionsCache(user.uid) ?? await this.authService.getPermissions(user.uid)
