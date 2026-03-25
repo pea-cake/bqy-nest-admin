@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { isEmpty } from 'lodash'
-import { Repository } from 'typeorm'
+import { isEmpty, isNil } from 'lodash'
+import { Like, Repository } from 'typeorm'
 
 import { BusinessException } from '~/common/exceptions/biz.exception'
 import { ErrorEnum } from '~/constants/error-code.constant'
+import { paginate } from '~/helper/paginate'
 
 import { AppUserEntity } from './app-user.entity'
 import { AppUserUpdateDto } from './dto/app-user.dto'
+import { AppUserManageDto, AppUserQueryDto } from './dto/manage-app-user.dto'
 
 @Injectable()
 export class AppUserService {
@@ -85,5 +87,47 @@ export class AppUserService {
       throw new BusinessException(ErrorEnum.USER_NOT_FOUND)
 
     return user
+  }
+
+  async list(dto: AppUserQueryDto) {
+    const { page, pageSize, nickname, phone, status } = dto
+
+    return paginate(this.appUserRepository, { page, pageSize }, {
+      where: {
+        ...(nickname ? { nickname: Like(`%${nickname}%`) } : null),
+        ...(phone ? { phone: Like(`%${phone}%`) } : null),
+        ...(!isNil(status) ? { status } : null),
+      },
+      order: { id: 'DESC' },
+    })
+  }
+
+  async info(id: number) {
+    return this.profile(id)
+  }
+
+  async adminUpdate(id: number, dto: AppUserManageDto): Promise<void> {
+    const user = await this.findById(id)
+    if (isEmpty(user))
+      throw new BusinessException(ErrorEnum.USER_NOT_FOUND)
+
+    if (dto.phone)
+      await this.bindPhone(id, dto.phone)
+
+    const data: Partial<AppUserEntity> = {
+      ...(dto.nickname ? { nickname: dto.nickname } : null),
+      ...(dto.avatar ? { avatar: dto.avatar } : null),
+      ...(!isNil(dto.status) ? { status: dto.status } : null),
+    }
+
+    await this.appUserRepository.update(id, data)
+  }
+
+  async delete(id: number): Promise<void> {
+    const user = await this.findById(id)
+    if (isEmpty(user))
+      throw new BusinessException(ErrorEnum.USER_NOT_FOUND)
+
+    await this.appUserRepository.delete(id)
   }
 }
