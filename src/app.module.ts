@@ -15,6 +15,8 @@ import { AllExceptionsFilter } from './common/filters/any-exception.filter'
 import { IdempotenceInterceptor } from './common/interceptors/idempotence.interceptor'
 import { TimeoutInterceptor } from './common/interceptors/timeout.interceptor'
 import { TransformInterceptor } from './common/interceptors/transform.interceptor'
+import { AppAuthModule } from './modules/app-auth/app-auth.module'
+import { AppUserModule } from './modules/app-user/app-user.module'
 import { AuthModule } from './modules/auth/auth.module'
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard'
 import { RbacGuard } from './modules/auth/guards/rbac.guard'
@@ -57,6 +59,8 @@ import { SocketModule } from './socket/socket.module'
     DatabaseModule,
 
     AuthModule,
+    AppAuthModule,
+    AppUserModule,
     SystemModule,
     TasksModule.forRoot(),
     ToolsModule,

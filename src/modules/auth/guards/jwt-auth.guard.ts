@@ -60,7 +60,7 @@ export class JwtAuthGuard extends AuthGuard(AuthStrategy.JWT) {
     if (RouterWhiteList.includes(request.routeOptions.url))
       return true
     // TODO 此处代码的作用是判断如果在演示环境下，则拒绝用户的增删改操作，去掉此代码不影响正常的业务逻辑
-    if (request.method !== 'GET' && !request.url.includes('/auth/login'))
+    if (request.method !== 'GET' && !request.url.includes('/auth/login') && !request.url.includes('/app-auth/'))
       checkIsDemoMode()
 
     const isSse = request.headers.accept === 'text/event-stream'

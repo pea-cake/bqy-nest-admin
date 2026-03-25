@@ -7,6 +7,8 @@ declare global {
     /** 签发时间 */
     iat?: number
     roles?: string[]
+    userType?: 'admin' | 'app'
+    clientType?: 'h5' | 'ios' | 'android'
   }
 
   export interface IBaseResponse<T = any> {
